@@ -142,6 +142,14 @@ const FOTOGRAFIJE =[ { file: "foto/1787431388005.jpg", utakmica: "DINAMO - HAJDU
   { file: "foto/2026-11-26-dinamo-bayer-leverkusen-04-ka1w.jpg", utakmica: "DINAMO - BAYER LEVERKUSEN", datum: "2026-11-26" },
   { file: "foto/2026-11-26-dinamo-bayer-leverkusen-05-ka1w.jpg", utakmica: "DINAMO - BAYER LEVERKUSEN", datum: "2026-11-26" },
   { file: "foto/2026-11-26-dinamo-bayer-leverkusen-01-6c2k.jpg", utakmica: "DINAMO - BAYER LEVERKUSEN", datum: "2026-11-26" },
+  { file: "foto/2026-11-29-gorica-dinamo-01-fqjc.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
+  { file: "foto/2026-11-29-gorica-dinamo-02-fqjc.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
+  { file: "foto/2026-11-29-gorica-dinamo-03-fqjc.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
+  { file: "foto/2026-11-29-gorica-dinamo-04-fqjc.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
+  { file: "foto/2026-11-29-gorica-dinamo-05-fqjc.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
+  { file: "foto/2026-11-29-gorica-dinamo-06-fqjc.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
+  { file: "foto/2026-11-29-gorica-dinamo-07-fqjc.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
+  { file: "foto/2026-11-29-gorica-dinamo-08-fqjc.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
 ];
 
 var DETALJI = {
