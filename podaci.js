@@ -153,6 +153,10 @@ const FOTOGRAFIJE =[ { file: "foto/1787431388005.jpg", utakmica: "DINAMO - HAJDU
   { file: "foto/2026-11-29-gorica-dinamo-01-njur.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
   { file: "foto/2026-11-29-gorica-dinamo-01-vfeh.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
   { file: "foto/2026-11-29-gorica-dinamo-02-vfeh.jpg", utakmica: "GORICA - DINAMO", datum: "2026-11-29" },
+  { file: "foto/2026-12-03-rijeka-dinamo-01-z7ne.jpg", utakmica: "RIJEKA - DINAMO", datum: "2026-12-03" },
+  { file: "foto/2026-12-03-rijeka-dinamo-02-z7ne.jpg", utakmica: "RIJEKA - DINAMO", datum: "2026-12-03" },
+  { file: "foto/2026-12-03-rijeka-dinamo-03-z7ne.jpg", utakmica: "RIJEKA - DINAMO", datum: "2026-12-03" },
+  { file: "foto/2026-12-03-rijeka-dinamo-04-z7ne.jpg", utakmica: "RIJEKA - DINAMO", datum: "2026-12-03" },
 ];
 
 var DETALJI = {
