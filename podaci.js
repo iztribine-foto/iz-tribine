@@ -166,6 +166,7 @@ const FOTOGRAFIJE =[ { file: "foto/1787431388005.jpg", utakmica: "DINAMO - HAJDU
   { file: "foto/2026-12-06-dinamo-osijek-05-tiws.jpg", utakmica: "DINAMO - OSIJEK", datum: "2026-12-06" },
   { file: "foto/2026-12-06-dinamo-osijek-06-tiws.jpg", utakmica: "DINAMO - OSIJEK", datum: "2026-12-06" },
   { file: "foto/2026-12-06-dinamo-osijek-01-72ks.jpg", utakmica: "DINAMO - OSIJEK", datum: "2026-12-06" },
+  { file: "foto/2026-12-06-dinamo-osijek-01-qrab.jpg", utakmica: "DINAMO - OSIJEK", datum: "2026-12-06" },
 ];
 
 var DETALJI = {
