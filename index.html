@@ -1663,7 +1663,7 @@ var GRUPA = {
 
   document.querySelectorAll("#kartaSec [data-v]").forEach(function (b) { b.addEventListener("click", function () { crtaj(b.getAttribute("data-v")); }); });
   var b3 = document.getElementById("kb3d");
-  b3.addEventListener("click", function () { b3.setAttribute("aria-pressed", document.getElementById("kTilt").classList.toggle("on"));
+  b3.addEventListener("click", function () { b3.setAttribute("aria-pressed", document.getElementById("kTilt").classList.toggle("on")); });
 
                                             // početni prikaz: ako je poznata sljedeća utakmica, odmah pokaži taj grad (Hrvatska ili Europa)
   svg.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest(".pin")) zatvori(); });
