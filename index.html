@@ -1470,7 +1470,17 @@ var GRUPA = {
 #kartaSec .kpanel h3{font-size:1.6rem;margin:0;text-transform:uppercase}
 #kartaSec .khint{color:var(--muted);text-align:center;padding:20px 0}
 #kartaSec .knext{display:inline-block;margin:4px 0 10px;padding:4px 12px;border-radius:999px;border:1px solid rgba(79,142,247,.6);background:rgba(47,111,237,.2);font-size:.9rem}
-#kartaSec .kpanel .albums{margin-top:12px}
+#kartaSec .stage{position:relative}
+#kartaSec .kpop{position:absolute;left:10px;right:10px;bottom:10px;max-height:70%;overflow:auto;background:rgba(13,20,36,.96);border:1px solid rgba(79,142,247,.6);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.6);z-index:5}
+#kartaSec .kpop[hidden]{display:none}
+#kartaSec .kpop h3{font-size:1.3rem;margin:0;padding-right:36px}
+#kartaSec .kpop .ksub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+#kartaSec .kx{position:absolute;top:6px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(47,111,237,.25);color:var(--text);font-size:1.4rem;line-height:1;cursor:pointer}
+#kartaSec .krow{display:flex;gap:10px;overflow-x:auto;padding:10px 0 4px;-webkit-overflow-scrolling:touch}
+#kartaSec .kit{flex:0 0 150px;position:relative;display:block;aspect-ratio:3/2;border-radius:10px;overflow:hidden;border:1px solid rgba(79,142,247,.5);background:linear-gradient(145deg,#1b3a7a,#0a1330)}
+#kartaSec .kit img{width:100%;height:100%;object-fit:cover;display:block}
+#kartaSec .kit .kc{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.88));font-size:.72rem;line-height:1.25}
+#kartaSec .kit .kc b{display:block;font-family:var(--font-ultras);letter-spacing:.03em;font-weight:600;font-size:.8rem}
 </style>
 <script>
 (function () {
@@ -1586,42 +1596,45 @@ var GRUPA = {
   sec.innerHTML = '<div class="wrap"><h2>Sezona</h2><p class="sub">Gdje je Dinamo igrao — dodirni grad za galerije.' + '</p>' +
     '<div class="kbar"><button type="button" class="kbtn" data-v="hr" aria-pressed="true">Hrvatska</button><button type="button" class="kbtn" data-v="eu" aria-pressed="false">Europa</button>' +
     '<button type="button" class="kbtn" id="kb3d" aria-pressed="false">3D</button><span class="leg">veća točka = više utakmica</span></div>' +
-    '<div class="stage"><div class="tilt" id="kTilt"><svg id="kSvg" role="img" aria-label="Karta s gradovima"></svg></div></div>' +
+    '<div class="stage"><div class="tilt" id="kTilt"><svg id="kSvg" role="img" aria-label="Karta s gradovima"></svg></div><div class="kpop" id="kPop" hidden></div></div>' +
     '<div class="kpanel" id="kPanel"></div></div>';
   g.parentNode.insertBefore(sec, g);
 
-  var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("kSvg"), panel = document.getElementById("kPanel"), view = "hr";
+  var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("kSvg"), panel = document.getElementById("kPanel"), pop = document.getElementById("kPop"), view = "hr";
   function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function putanja(pts, V) { return "M" + pts.map(function (p) { return V.x(p[0]).toFixed(1) + " " + V.y(p[1]).toFixed(1); }).join("L") + "Z"; }
 
-  function prikazi(grad, bezScrolla) {
+  function zatvori() { pop.hidden = true; pop.innerHTML = ""; svg.querySelectorAll(".pin.sel").forEach(function (q) { q.classList.remove("sel"); }); }
+
+  // mali prozorčić na karti: klik na sličicu otvara cijeli album (tvoja postojeća galerija)
+  function prikazi(grad) {
     var lista = poGradu[grad].slice().sort(function (a, b) { return String(b.datum || "").localeCompare(String(a.datum || "")); });
     var ukupno = lista.reduce(function (s, a) { return s + a.n; }, 0);
-    panel.innerHTML = "";
-    var h = document.createElement("h3"); h.textContent = grad; panel.appendChild(h);
+    pop.innerHTML = ""; pop.hidden = false;
+    var x = document.createElement("button"); x.type = "button"; x.className = "kx"; x.setAttribute("aria-label", "Zatvori"); x.innerHTML = "&times;";
+    x.addEventListener("click", zatvori); pop.appendChild(x);
+    var h = document.createElement("h3"); h.textContent = grad; pop.appendChild(h);
+    var s = document.createElement("p"); s.className = "ksub";
+    s.textContent = lista.length ? lista.length + " " + (lista.length === 1 ? "utakmica" : "utakmice") + " · " + broj(ukupno) : "Još nema fotografija iz ovog grada.";
+    pop.appendChild(s);
     if (grad === sljGrad) {
       var nx = document.createElement("div"); nx.className = "knext";
       nx.textContent = "Sljedeća utakmica: " + (sljNaziv || "") + " · " + fmt(sljDatum);
-      panel.appendChild(nx);
+      pop.appendChild(nx);
     }
-    var s = document.createElement("p"); s.className = "sub";
-    s.textContent = lista.length ? lista.length + " " + (lista.length === 1 ? "utakmica" : "utakmice") + " · " + broj(ukupno) : "Još nema fotografija iz ovog grada.";
-    panel.appendChild(s);
     if (!lista.length) return;
-    var box = document.createElement("div"); box.className = "albums"; panel.appendChild(box);
+    var row = document.createElement("div"); row.className = "krow"; pop.appendChild(row);
     lista.forEach(function (a) {
-      var l = document.createElement("a"); l.className = "album"; l.href = "#album=" + encodeURIComponent(a.name);
+      var l = document.createElement("a"); l.className = "kit"; l.href = "#album=" + encodeURIComponent(a.name);
       if (a.first.file) { var img = document.createElement("img"); img.src = a.first.file; img.alt = ""; img.loading = "lazy"; l.appendChild(img); }
-      else { l.style.background = "linear-gradient(145deg,#1b3a7a,#0a1330)"; l.style.minHeight = "150px"; l.style.display = "block"; l.style.position = "relative"; }
-      var cap = document.createElement("span"); cap.className = "cap"; cap.innerHTML = "<strong></strong><span></span>";
+      var cap = document.createElement("span"); cap.className = "kc"; cap.innerHTML = "<b></b><span></span>";
       cap.firstChild.textContent = a.name; cap.lastChild.textContent = fmt(a.datum) + " · " + broj(a.n);
-      l.appendChild(cap); box.appendChild(l);
+      l.appendChild(cap); row.appendChild(l);
     });
-    if (!bezScrolla) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  function crtaj(v, odaberi) {
-    view = v; var V = VIEWS[v];
+  function crtaj(v) {
+    view = v; var V = VIEWS[v]; zatvori();
     svg.setAttribute("viewBox", V.vb);
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     document.querySelectorAll("#kartaSec [data-v]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-v") === v); });
@@ -1632,7 +1645,7 @@ var GRUPA = {
       hr.addEventListener("click", function () { crtaj("hr"); });
       hr.addEventListener("keydown", function (e) { if (e.key === "Enter") crtaj("hr"); });
     }
-    var pins = el("g", {}, svg), prvi = null;
+    var pins = el("g", {}, svg);
     Object.keys(poGradu).forEach(function (grad) {
       if ((v === "hr") !== !!HR[grad]) return;
       var c = GRAD[grad], x = V.x(c[0]), y = V.y(c[1]), n = poGradu[grad].length, r = V.r + Math.min(V.r * 1.4, n * V.r * .4);
@@ -1640,24 +1653,25 @@ var GRUPA = {
       el("circle", { "class": "ring", cx: x, cy: y, r: r }, p);
       el("circle", { "class": "dot", cx: x, cy: y, r: r }, p);
       var t = el("text", { x: x + r + 4, y: y + V.f / 3, "font-size": V.f }, p); t.textContent = grad;
-      function otvori(bez) { pins.querySelectorAll(".pin").forEach(function (q) { q.classList.remove("sel"); }); p.classList.add("sel"); prikazi(grad, bez === true); }
+      function otvori() { pins.querySelectorAll(".pin").forEach(function (q) { q.classList.remove("sel"); }); p.classList.add("sel"); prikazi(grad); }
       p.addEventListener("click", function () { otvori(); });
       p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); otvori(); } });
-      if (odaberi === grad) prvi = otvori;
     });
-    if (prvi) prvi(true);
-    else panel.innerHTML = '<p class="khint">' + (v === "eu" ? "Odaberi grad ili dodirni Hrvatsku ↑" : "Odaberi grad na karti ↑") + "</p>";
+    panel.innerHTML = sljGrad ? "" : '<p class="khint">' + (v === "eu" ? "Odaberi grad ili dodirni Hrvatsku ↑" : "Odaberi grad na karti ↑") + "</p>";
+    if (sljGrad) { var nx = document.createElement("div"); nx.className = "knext"; nx.textContent = "Sljedeća utakmica: " + (sljNaziv || "") + " · " + fmt(sljDatum); panel.appendChild(nx); }
   }
 
   document.querySelectorAll("#kartaSec [data-v]").forEach(function (b) { b.addEventListener("click", function () { crtaj(b.getAttribute("data-v")); }); });
   var b3 = document.getElementById("kb3d");
-  b3.addEventListener("click", function () { b3.setAttribute("aria-pressed", document.getElementById("kTilt").classList.toggle("on")); });
+  b3.addEventListener("click", function () { b3.setAttribute("aria-pressed", document.getElementById("kTilt").classList.toggle("on"));
 
-  // početni prikaz: ako je poznata sljedeća utakmica, odmah pokaži taj grad (Hrvatska ili Europa)
-  crtaj(sljGrad ? (HR[sljGrad] ? "hr" : "eu") : "hr", sljGrad);
+                                            // početni prikaz: ako je poznata sljedeća utakmica, odmah pokaži taj grad (Hrvatska ili Europa)
+  svg.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest(".pin")) zatvori(); });
+  crtaj(sljGrad ? (HR[sljGrad] ? "hr" : "eu") : "hr");
 })();
 </script>
 <!-- ===== KARTA GOSTOVANJA: KRAJ ===== -->
+  
 
   <!-- ===== HERO SLIDESHOW: početak ===== -->
 <script>
