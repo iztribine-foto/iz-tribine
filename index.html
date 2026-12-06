@@ -1616,7 +1616,7 @@ var GRUPA = {
     x.addEventListener("click", zatvori); pop.appendChild(x);
     var h = document.createElement("h3"); h.textContent = grad; pop.appendChild(h);
     var s = document.createElement("p"); s.className = "ksub";
-    s.textContent = lista.length ? lista.length + " " + (lista.length === 1 ? "utakmica" : "utakmice") + " · " + broj(ukupno) : "Još nema fotografija iz ovog grada.";
+    s.textContent = lista.length ? lista.length + " " + (lista.length === 1 ? "utakmica" : "utakmice") + " · " + broj(ukupno) : "Još nema fotografija sa ove utakmice.";
     pop.appendChild(s);
     if (grad === sljGrad) {
       var nx = document.createElement("div"); nx.className = "knext";
