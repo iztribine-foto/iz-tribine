@@ -159,6 +159,12 @@ const FOTOGRAFIJE =[ { file: "foto/1787431388005.jpg", utakmica: "DINAMO - HAJDU
   { file: "foto/2026-12-03-rijeka-dinamo-04-z7ne.jpg", utakmica: "RIJEKA - DINAMO", datum: "2026-12-03" },
   { file: "foto/2026-12-03-rijeka-dinamo-01-1wz1.jpg", utakmica: "RIJEKA - DINAMO", datum: "2026-12-03" },
   { file: "foto/2026-12-03-rijeka-dinamo-01-1sft.jpg", utakmica: "RIJEKA - DINAMO", datum: "2026-12-03" },
+  { file: "foto/2026-12-06-dinamo-osijek-01-tiws.jpg", utakmica: "DINAMO - OSIJEK", datum: "2026-12-06" },
+  { file: "foto/2026-12-06-dinamo-osijek-02-tiws.jpg", utakmica: "DINAMO - OSIJEK", datum: "2026-12-06" },
+  { file: "foto/2026-12-06-dinamo-osijek-03-tiws.jpg", utakmica: "DINAMO - OSIJEK", datum: "2026-12-06" },
+  { file: "foto/2026-12-06-dinamo-osijek-04-tiws.jpg", utakmica: "DINAMO - OSIJEK", datum: "2026-12-06" },
+  { file: "foto/2026-12-06-dinamo-osijek-05-tiws.jpg", utakmica: "DINAMO - OSIJEK", datum: "2026-12-06" },
+  { file: "foto/2026-12-06-dinamo-osijek-06-tiws.jpg", utakmica: "DINAMO - OSIJEK", datum: "2026-12-06" },
 ];
 
 var DETALJI = {
