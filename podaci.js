@@ -183,6 +183,8 @@ var DETALJI = {
   "DINAMO - ISTRA": "14. Kolo HNL. Stadion Maksimir, Zagreb.",
   "DINAMO - BAYER LEVERKUSEN": "5. Kolo UEFA Europa lige. Stadion Maksimir, Zagreb.",
   "GORICA - DINAMO": "15 Kolo HNL. Gradski Stadion Velika Gorica.",
+  "RIJEKA - DINAMO": "16 Kolo HNL. Stadion Rujevica, Rijeka.",
+  "DINAMO - OSIJEK": "17 Kolo HNL. Stadion Maksimir, Zagreb.",
   };
 
 
