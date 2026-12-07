@@ -722,6 +722,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   var DATUM_UTAKMICE = "2026-12-10T18:45:00";   // ovo jedino mijenjaš
   var SLJEDECA_UTAKMICA_NAZIV = "RENNES - DINAMO";   // naziv sljedeće utakmice za timelinea
   var SLJEDECA_STADION = "Roazhon Park";
+  var SLJEDECA_LOGO = "europska-liga.png";
 
 (function () {
   var target = new Date(DATUM_UTAKMICE).getTime();
@@ -1488,6 +1489,9 @@ var GRUPA = {
 #kartaSec .kchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #kartaSec .kchip{padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:.82rem}
 #kartaSec .kcd{margin-top:8px;font-family:var(--font-ultras);font-size:.8rem;letter-spacing:.04em}
+#kartaSec .ktk{position:relative}
+#kartaSec .ktk.sl{padding-right:92px}
+#kartaSec .klogo{position:absolute;top:12px;right:14px;width:68px;height:68px;object-fit:contain}
 </style>
   <script>
 (function () {
@@ -1573,6 +1577,7 @@ var GRUPA = {
   var sljDatum = (typeof DATUM_UTAKMICE !== "undefined") ? DATUM_UTAKMICE : null;
   var sljGrad = null;
   var sljStadion = (typeof SLJEDECA_STADION !== "undefined") ? SLJEDECA_STADION : "";
+  var sljLogo = (typeof SLJEDECA_LOGO !== "undefined") ? SLJEDECA_LOGO : "";
   if (sljDatum && new Date(sljDatum).getTime() > Date.now()) {
     sljGrad = (typeof SLJEDECA_GRAD !== "undefined" && GRAD[SLJEDECA_GRAD]) ? SLJEDECA_GRAD : (sljNaziv ? gradIz(sljNaziv) : null);
     if (!sljGrad && sljNaziv && window.console) console.log("Karta: nepoznat klub u '" + sljNaziv + "' — dodaj ga u KLUB ili postavi SLJEDECA_GRAD.");
@@ -1617,7 +1622,8 @@ var GRUPA = {
     var d = new Date(sljDatum), dani = ["ned", "pon", "uto", "sri", "čet", "pet", "sub"];
     var sat = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
     var ms = d - new Date(), dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4);
-    var t = document.createElement("div"); t.className = "ktk";
+    var t = document.createElement("div"); t.className = "ktk" + (sljLogo ? " sl" : "");
+    if (sljLogo) { var lg = document.createElement("img"); lg.className = "klogo"; lg.src = sljLogo; lg.alt = ""; t.appendChild(lg); }
     var o = document.createElement("div"); o.className = "ko"; o.textContent = "Sljedeća utakmica"; t.appendChild(o);
     var tm = document.createElement("div"); tm.className = "kteams"; tm.textContent = String(sljNaziv || "").split(/\s+[-–—]\s+/).join("  vs  "); t.appendChild(tm);
     var ch = document.createElement("div"); ch.className = "kchips"; t.appendChild(ch);
