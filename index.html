@@ -721,6 +721,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 <script>
   var DATUM_UTAKMICE = "2026-12-10T18:45:00";   // ovo jedino mijenjaš
   var SLJEDECA_UTAKMICA_NAZIV = "RENNES - DINAMO";   // naziv sljedeće utakmice za timelinea
+  var SLJEDECA_STADION = "Roazhon Park";
 
 (function () {
   var target = new Date(DATUM_UTAKMICE).getTime();
@@ -1481,6 +1482,12 @@ var GRUPA = {
 #kartaSec .kit img{width:100%;height:100%;object-fit:cover;display:block}
 #kartaSec .kit .kc{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.88));font-size:.72rem;line-height:1.25}
 #kartaSec .kit .kc b{display:block;font-family:var(--font-ultras);letter-spacing:.03em;font-weight:600;font-size:.8rem}
+#kartaSec .ktk{margin-top:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(47,111,237,.28),rgba(47,111,237,.06));border:1px dashed rgba(79,142,247,.6)}
+#kartaSec .ko{font-family:var(--font-ultras);font-size:.72rem;letter-spacing:.12em;color:var(--blue);text-transform:uppercase}
+#kartaSec .kteams{font-family:var(--font-ultras);font-weight:700;font-size:1.3rem;letter-spacing:.03em;text-transform:uppercase;line-height:1.15;margin-top:2px}
+#kartaSec .kchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#kartaSec .kchip{padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:.82rem}
+#kartaSec .kcd{margin-top:8px;font-family:var(--font-ultras);font-size:.8rem;letter-spacing:.04em}
 </style>
   <script>
 (function () {
@@ -1565,6 +1572,7 @@ var GRUPA = {
   var sljNaziv = (typeof SLJEDECA_UTAKMICA_NAZIV !== "undefined") ? SLJEDECA_UTAKMICA_NAZIV : null;
   var sljDatum = (typeof DATUM_UTAKMICE !== "undefined") ? DATUM_UTAKMICE : null;
   var sljGrad = null;
+  var sljStadion = (typeof SLJEDECA_STADION !== "undefined") ? SLJEDECA_STADION : "";
   if (sljDatum && new Date(sljDatum).getTime() > Date.now()) {
     sljGrad = (typeof SLJEDECA_GRAD !== "undefined" && GRAD[SLJEDECA_GRAD]) ? SLJEDECA_GRAD : (sljNaziv ? gradIz(sljNaziv) : null);
     if (!sljGrad && sljNaziv && window.console) console.log("Karta: nepoznat klub u '" + sljNaziv + "' — dodaj ga u KLUB ili postavi SLJEDECA_GRAD.");
@@ -1604,6 +1612,22 @@ var GRUPA = {
   var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("kSvg"), panel = document.getElementById("kPanel"), pop = document.getElementById("kPop"), view = "hr";
   function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function putanja(pts, V) { return "M" + pts.map(function (p) { return V.x(p[0]).toFixed(1) + " " + V.y(p[1]).toFixed(1); }).join("L") + "Z"; }
+    // ulaznica sljedeće utakmice: klubovi, datum, sat, stadion i odbrojavanje
+  function ulaznica() {
+    var d = new Date(sljDatum), dani = ["ned", "pon", "uto", "sri", "čet", "pet", "sub"];
+    var sat = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    var ms = d - new Date(), dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4);
+    var t = document.createElement("div"); t.className = "ktk";
+    var o = document.createElement("div"); o.className = "ko"; o.textContent = "Sljedeća utakmica"; t.appendChild(o);
+    var tm = document.createElement("div"); tm.className = "kteams"; tm.textContent = String(sljNaziv || "").split(/\s+[-–—]\s+/).join("  vs  "); t.appendChild(tm);
+    var ch = document.createElement("div"); ch.className = "kchips"; t.appendChild(ch);
+    [dani[d.getDay()] + ", " + d.getDate() + ". " + (d.getMonth() + 1) + ".", sat, sljStadion].forEach(function (x, i) {
+      if (!x) return;
+      var c = document.createElement("span"); c.className = "kchip"; c.textContent = ["📅 ", "🕒 ", "🏟️ "][i] + x; ch.appendChild(c);
+    });
+    if (ms > 0) { var cd = document.createElement("div"); cd.className = "kcd"; cd.textContent = "Za " + dd + "d " + hh + "h " + mm + "min"; t.appendChild(cd); }
+    return t;
+  }
 
   function zatvori() { pop.hidden = true; pop.innerHTML = ""; svg.querySelectorAll(".pin.sel").forEach(function (q) { q.classList.remove("sel"); }); }
 
@@ -1618,11 +1642,7 @@ var GRUPA = {
     var s = document.createElement("p"); s.className = "ksub";
     s.textContent = lista.length ? lista.length + " " + (lista.length === 1 ? "utakmica" : "utakmice") + " · " + broj(ukupno) : "Još nema fotografija sa ove utakmice.";
     pop.appendChild(s);
-    if (grad === sljGrad) {
-      var nx = document.createElement("div"); nx.className = "knext";
-      nx.textContent = "Sljedeća utakmica: " + (sljNaziv || "") + " · " + fmt(sljDatum);
-      pop.appendChild(nx);
-    }
+    if (grad === sljGrad) pop.appendChild(ulaznica());
     if (!lista.length) return;
     var row = document.createElement("div"); row.className = "krow"; pop.appendChild(row);
     lista.forEach(function (a) {
