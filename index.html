@@ -166,7 +166,7 @@ button { font: inherit; color: inherit; }
 @keyframes cdText { 0%,100% { text-shadow: 0 0 0 rgba(79,142,247,0); } 50% { text-shadow: 0 0 16px rgba(79,142,247,.9); } }
 @media (prefers-reduced-motion: reduce) { .cd-today, .countdown.hot .cd-boxes, .countdown.hot .cd-box b { animation: none; } }
 /* odometar znamenke */
-.cd-box b { display: flex; justify-content: center; gap: 3px; }
+.cd-box b { display: flex; justify-content: center; gap: 4px; font-size: min(3rem, 11vw); }
 .od { display: block; width: .72em; height: 1em; line-height: 1; overflow: hidden; position: relative; background: rgba(5, 9, 18, .55); border-radius: 5px; }
 .od::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(5,9,18,.7), transparent 30%, transparent 70%, rgba(5,9,18,.7)); }
 .od i { display: block; font-style: normal; transition: transform .6s cubic-bezier(.4, 1.4, .5, 1); }
