@@ -734,11 +734,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 (function () {
   var target = new Date(DATUM_UTAKMICE).getTime();
   var box = document.getElementById("countdown");
-    function setOdo(el, n) {
-    var str = String(n);
+  function setOdo(el, n) {
+      if (!el._init) { el.textContent = ""; el._init = 1; }
+      var str = String(n);
     if (str.length < 2) str = "0" + str;
     while (el.children.length < str.length) {
-      var d = document.createElement("span");
+      var d = document.createElement("div");
       d.className = "od";
       var strip = document.createElement("i");
       for (var k = 0; k < 10; k++) {
