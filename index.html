@@ -165,6 +165,13 @@ button { font: inherit; color: inherit; }
 @keyframes cdGlow { 0%,100% { filter: drop-shadow(0 0 0 rgba(79,142,247,0)); } 50% { filter: drop-shadow(0 0 12px rgba(79,142,247,.75)); } }
 @keyframes cdText { 0%,100% { text-shadow: 0 0 0 rgba(79,142,247,0); } 50% { text-shadow: 0 0 16px rgba(79,142,247,.9); } }
 @media (prefers-reduced-motion: reduce) { .cd-today, .countdown.hot .cd-boxes, .countdown.hot .cd-box b { animation: none; } }
+/* odometar znamenke */
+.cd-box b { display: flex; justify-content: center; gap: 3px; }
+.od { display: block; width: .72em; height: 1em; line-height: 1; overflow: hidden; position: relative; background: rgba(5, 9, 18, .55); border-radius: 5px; }
+.od::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(5,9,18,.7), transparent 30%, transparent 70%, rgba(5,9,18,.7)); }
+.od i { display: block; font-style: normal; transition: transform .6s cubic-bezier(.4, 1.4, .5, 1); }
+.od em { display: block; height: 1em; line-height: 1; font-style: normal; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .od i { transition: none; } }
 .btn {
   display: inline-block; margin-top: 30px;
   background: var(--blue-solid); color: #fff;
@@ -727,6 +734,36 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 (function () {
   var target = new Date(DATUM_UTAKMICE).getTime();
   var box = document.getElementById("countdown");
+    function setOdo(el, n) {
+    var str = String(n);
+    if (str.length < 2) str = "0" + str;
+    while (el.children.length < str.length) {
+      var d = document.createElement("span");
+      d.className = "od";
+      var strip = document.createElement("i");
+      for (var k = 0; k < 10; k++) {
+        var c = document.createElement("em");
+        c.textContent = k;
+        strip.appendChild(c);
+      }
+      d.appendChild(strip);
+      el.insertBefore(d, el.firstChild);
+    }
+    var off = el.children.length - str.length;
+    for (var i = 0; i < el.children.length; i++) {
+      var digit = i < off ? 0 : +str.charAt(i - off);
+      var st = el.children[i].firstChild;
+      if (st._v !== undefined && digit > st._v) {   // preskok 0 → 9 bez vrtnje
+        st.style.transition = "none";
+        st.style.transform = "translateY(-" + digit + "em)";
+        void st.offsetWidth;
+        st.style.transition = "";
+      } else {
+        st.style.transform = "translateY(-" + digit + "em)";
+      }
+      st._v = digit;
+    }
+    }
 
   function tick() {
     var left = target - Date.now();
@@ -734,10 +771,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     var s = Math.floor(left / 1000);
     box.classList.toggle("hot", left <= 4 * 3600 * 1000);
     document.getElementById("cdToday").hidden = new Date().toDateString() !== new Date(target).toDateString();
-    document.getElementById("cdD").textContent = Math.floor(s / 86400);
-    document.getElementById("cdH").textContent = Math.floor(s % 86400 / 3600);
-    document.getElementById("cdM").textContent = Math.floor(s % 3600 / 60);
-    document.getElementById("cdS").textContent = s % 60;
+    setOdo(document.getElementById("cdD"), Math.floor(s / 86400));
+    setOdo(document.getElementById("cdH"), Math.floor(s % 86400 / 3600));
+    setOdo(document.getElementById("cdM"), Math.floor(s % 3600 / 60));
+    setOdo(document.getElementById("cdS"), s % 60);
     setTimeout(tick, 1000);
   }
   tick();
