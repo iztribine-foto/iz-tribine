@@ -432,6 +432,18 @@ function crtajGradove() {
   var fs = Math.max(11, W / 46); ctx.font = "600 " + fs + "px Oswald, sans-serif"; ctx.textBaseline = "middle";
   var vis = [], r0 = zoom > 2 ? 3.6 : 4.6;
   GRADOVI.forEach(function (g) { g._p = proj(g.lon * DEG, g.lat * DEG); if (g._p.z >= .08) vis.push(g); });
+  var RAZMAK = 20;
+  vis.forEach(function (g) { g._t = g._p; g._p = { x: g._t.x, y: g._t.y, z: g._t.z }; });
+  for (var it = 0; it < 14; it++) {
+    for (var i = 0; i < vis.length; i++) for (var j = i + 1; j < vis.length; j++) {
+      var pa = vis[i]._p, pb = vis[j]._p, dx = pb.x - pa.x, dy = pb.y - pa.y, d = Math.hypot(dx, dy);
+      if (d >= RAZMAK) continue;
+      if (d < .01) { dx = Math.cos(i * 2.4); dy = Math.sin(i * 2.4); d = 1; }
+      var k = (RAZMAK - d) / 2 / d;
+      pa.x -= dx * k; pa.y -= dy * k; pb.x += dx * k; pb.y += dy * k;
+    }
+    vis.forEach(function (g) { g._p.x += (g._t.x - g._p.x) * .06; g._p.y += (g._t.y - g._p.y) * .06; });
+  }
   // prioritet: odabrani, sljedeća utakmica, Zagreb, ostali po blizini središta
   vis.sort(function (a, b) {
     function pr(g) { return g === odabran ? 3 : g.next ? 2 : g.home ? 1 : 0; }
@@ -450,6 +462,12 @@ function crtajGradove() {
     else { x = p.x - r0 - 5 - w; if (!sudar(x, y, w, h, g)) ok = true; }
     if (!ok && g === odabran) { x = p.x + r0 + 5; ok = true; }       // odabrani grad uvijek ima naziv
     if (ok) { rects.push({ x: x, y: y, w: w, h: h, own: g, lab: 1 }); labele.push([g, x, p.y]); }
+  });
+    vis.forEach(function (g) {
+    var q = g._t, p = g._p; if (Math.hypot(p.x - q.x, p.y - q.y) < 4) return;
+    ctx.globalAlpha = Math.min(1, (p.z - .08) / .25); ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(q.x, q.y, 1.7, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
   });
   vis.slice().reverse().forEach(function (g) {                       // markeri (odabrani zadnji = na vrhu)
     var p = g._p, a = Math.min(1, (p.z - .08) / .25), r = r0 + (g === odabran ? 1.5 : 0);
