@@ -221,7 +221,7 @@ var HRV = [[13.49,45.49],[13.52,45.43],[13.56,45.32],[13.59,45.23],[13.6,45.15],
 /* ============ KORAK 2: HTML SEKCIJE (umjesto stare SVG karte) ============ */
 var sec = document.createElement("section");
 sec.id = "kartaSec"; sec.className = "block";
-sec.innerHTML = '<div class="wrap"><h2>Karta Sezona</h2><p class="sub">Gdje je Dinamo igrao — klikni na grad.</p>' +
+sec.innerHTML = '<div class="wrap"><h2>Karta Sezone</h2><p class="sub">Gdje je Dinamo igrao — klikni grad na globusu.</p>' +
   '<div class="kbar"><button type="button" class="kbtn" id="kAuto" aria-pressed="true">Auto-rotacija</button><button type="button" class="kbtn" id="kAll">Cijeli globus</button></div>' +
   '<div class="stage"><canvas id="kCv" aria-label="Globus s gradovima"></canvas>' +
   '<div class="zb"><button type="button" id="kZin" aria-label="Približi">+</button><button type="button" id="kZout" aria-label="Odmakni">−</button></div>' +
