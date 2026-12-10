@@ -145,6 +145,14 @@
   var sljGrad = null;
   var sljStadion = (typeof SLJEDECA_STADION !== "undefined") ? SLJEDECA_STADION : "";
   var sljLogo = (typeof SLJEDECA_LOGO !== "undefined") ? SLJEDECA_LOGO : "";
+  var LOGO_HNL = "hnl-logo.png", LOGO_EU = "europska-ligav.png";
+  if (!sljLogo && sljNaziv) {
+    var dl = String(sljNaziv).split(/\s+[-–—]\s+/);
+    if (dl.length > 1) {
+      var protivnik = norm(/dinamo/.test(norm(dl[0])) ? dl[1] : dl[0]);
+      for (var li = 0; li < KLJUCEVI.length; li++) if (new RegExp("(^|\\s)" + KLJUCEVI[li]).test(protivnik)) { sljLogo = HR[KLUB[KLJUCEVI[li]]] ? LOGO_HNL : LOGO_EU; break; }
+    }
+  }
   if (sljDatum && new Date(sljDatum).getTime() > Date.now()) {
     sljGrad = (typeof SLJEDECA_GRAD !== "undefined" && GRAD[SLJEDECA_GRAD]) ? SLJEDECA_GRAD : (sljNaziv ? gradIz(sljNaziv) : null);
     if (!sljGrad && sljNaziv && window.console) console.log("Karta: nepoznat klub u '" + sljNaziv + "' — dodaj ga u KLUB ili postavi SLJEDECA_GRAD.");
