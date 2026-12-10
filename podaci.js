@@ -172,6 +172,7 @@ const FOTOGRAFIJE =[ { file: "foto/1787431388005.jpg", utakmica: "DINAMO - HAJDU
   { file: "foto/2026-12-10-rennes-dinamo-02-xp2g.jpg", utakmica: "RENNES - DINAMO", datum: "2026-12-10" },
   { file: "foto/2026-12-10-rennes-dinamo-03-xp2g.jpg", utakmica: "RENNES - DINAMO", datum: "2026-12-10" },
   { file: "foto/2026-12-10-rennes-dinamo-01-dsy7.jpg", utakmica: "RENNES - DINAMO", datum: "2026-12-10" },
+  { file: "foto/2026-12-10-rennes-dinamo-01-n2px.jpg", utakmica: "RENNES - DINAMO", datum: "2026-12-10" },
 ];
 
 var DETALJI = {
