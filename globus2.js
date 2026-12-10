@@ -129,6 +129,7 @@
     if (p.izvanSezone) return;
     var a = p.album || p.utakmica || "Ostalo";
     if (!albumi[a]) albumi[a] = { name: a, datum: p.datum, first: p, n: 0 };
+    if (p.opis && !albumi[a].opis) albumi[a].opis = p.opis;
     if (p.datum && (!albumi[a].datum || p.datum < albumi[a].datum)) { albumi[a].datum = p.datum; albumi[a].first = p; }
     albumi[a].n++;
   });
@@ -288,6 +289,7 @@ var pinEl = document.getElementById("kPin"), panel = document.getElementById("kP
       tx.appendChild(hd);
       var n1 = document.createElement("div"); n1.className = "gal1"; n1.textContent = a.name; tx.appendChild(n1);
       var n2 = document.createElement("div"); n2.className = "gal2"; n2.textContent = fmt(a.datum) + " · " + broj(a.n); tx.appendChild(n2);
+      if (a.opis) { var n3 = document.createElement("div"); n3.className = "gal2"; n3.textContent = a.opis; tx.appendChild(n3); }
       bx.appendChild(tx);
     }
     var tl = document.createElement("i"); tl.className = "gtail"; bx.appendChild(tl);
