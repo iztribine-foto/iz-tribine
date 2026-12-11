@@ -245,7 +245,7 @@
   renderer.setClearColor(0x050a18);
 
   var scene = new THREE.Scene();
-  var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  var camera = new THREE.PerspectiveCamera(45, 1, 0.004, 50); // near je malen da se može doći vrlo blizu površine
   camera.position.set(0, 0, 2.8);
 
   // svjetla
@@ -257,7 +257,7 @@
 
   // Zemlja
   var EARTH_RADIUS = 1;
-  var earthGeo = new THREE.SphereGeometry(EARTH_RADIUS, 64, 64);
+  var earthGeo = new THREE.SphereGeometry(EARTH_RADIUS, 128, 128);
   var textureLoader = new THREE.TextureLoader();
 
   // javne teksture (three-globe) — više izvora, s rezervom ako nijedan ne radi
@@ -301,6 +301,7 @@
     }
     textureLoader.load(TEX[i], function (t) {
       t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
       earthMat.map = t;
       earthMat.color.set(0xffffff);
       earthMat.needsUpdate = true;
@@ -344,6 +345,7 @@
     var mesh = new THREE.Mesh(geo, mat);
     mesh.position.copy(pos);
     mesh.userData = { grad: g };
+    g._mesh = mesh;
     markerGroup.add(mesh);
     var hit = new THREE.Mesh(
       new THREE.SphereGeometry(0.055, 8, 8),
@@ -351,6 +353,7 @@
     );
     hit.position.copy(pos);
     hit.userData = { grad: g };
+    g._hit = hit;
     markerGroup.add(hit);
     markers.push(hit);
 
@@ -380,7 +383,7 @@
   markerGroup.add(selRing);
   markerGroup.add(selDot);
   function oznaci(grad) {
-    var p = latLonToVec3(grad.lat, grad.lon, EARTH_RADIUS * 1.05);
+    var p = latLonToVec3(grad.lat, grad.lon, EARTH_RADIUS * (1 + 0.04 * Math.max(skala(), 0.04)));
     selDot.position.copy(p);
     selRing.position.copy(p);
     selRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), p.clone().normalize());
@@ -394,7 +397,9 @@
   var velX = 0, velY = 0;
   var targetRotY = 0, targetRotX = 0.15; // početni nagib
   var currentZoom = 2.8;
-  var ZMIN = 1.7, ZMAX = 4.8;
+  // ZOOM: currentZoom = udaljenost kamere od SREDIŠTA globusa (radijus Zemlje = 1).
+  // ZMIN 1.05 znači da je kamera samo 5% radijusa iznad površine (Hrvatska preko cijelog ekrana).
+  var ZMIN = 1.05, ZMAX = 4.8;
   var raycaster = new THREE.Raycaster();
   var pointer = new THREE.Vector2();
   var selected = null;
@@ -406,6 +411,12 @@
     camera.position.setLength(currentZoom);
   }
 
+  // zoom množi udaljenost od POVRŠINE (ne od središta) -> što si bliže, to su koraci sitniji i finiji
+  function zoomBy(f) { setZoom(1 + (currentZoom - 1) * f); }
+
+  // faktor skale: 1 = početni pogled (2.8), manje što si bliže. Koristi se za veličinu markera i brzinu povlačenja.
+  function skala() { return Math.max(0.03, Math.min(1.4, (currentZoom - 1) / 1.8)); }
+
   function dirnuto() { lastAction = performance.now(); }
 
   // rotacija Zemlje + markera zajedno
@@ -415,6 +426,32 @@
   earthGroup.add(markerGroup);
   scene.add(earthGroup);
   ucitajTeksturu(0);
+
+  // granice država i obale kao tanke linije (iz world-atlas topojson-a).
+  // Tekstura Zemlje je izbliza mutna; ove linije drže Hrvatsku jasno vidljivom na svakom zoomu.
+  function ucitajGranice() {
+    if (!window.fetch) return;
+    fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json")
+      .then(function (r) { return r.json(); })
+      .then(function (topo) {
+        var sc = topo.transform.scale, tr = topo.transform.translate, seg = [];
+        topo.arcs.forEach(function (arc) {
+          var x = 0, y = 0, prev = null;
+          arc.forEach(function (pt) {
+            x += pt[0];
+            y += pt[1];
+            var v = latLonToVec3(y * sc[1] + tr[1], x * sc[0] + tr[0], EARTH_RADIUS * 1.0012);
+            if (prev) seg.push(prev.x, prev.y, prev.z, v.x, v.y, v.z);
+            prev = v;
+          });
+        });
+        var gb = new THREE.BufferGeometry();
+        gb.setAttribute("position", new THREE.Float32BufferAttribute(seg, 3));
+        earthGroup.add(new THREE.LineSegments(gb, new THREE.LineBasicMaterial({ color: 0xd8ecff, transparent: true, opacity: 0.55 })));
+      })
+      .catch(function (e) { console.warn("Globus: granice nisu učitane", e); });
+  }
+  ucitajGranice();
 
   // pointer events (jedan prst = rotacija / klik, dva prsta = zoom)
   var ptrs = {};
@@ -457,7 +494,7 @@
     }
     if (brojPrstiju() >= 2) {
       var d = razmakPrstiju();
-      if (pinchD > 0 && d > 0) setZoom(currentZoom * pinchD / d);
+      if (pinchD > 0 && d > 0) zoomBy(pinchD / d);
       pinchD = d;
       flyTween = null;
       dirnuto();
@@ -469,11 +506,12 @@
     lastX = e.clientX;
     lastY = e.clientY;
     moved += Math.abs(dx) + Math.abs(dy);
-    targetRotY += dx * 0.005;
-    targetRotX += dy * 0.005;
+    var k = 0.005 * skala(); // izbliza se globus okreće sporije, pa prst prati površinu
+    targetRotY += dx * k;
+    targetRotX += dy * k;
     targetRotX = Math.max(-1.2, Math.min(1.2, targetRotX));
-    velX = dx * 0.005;
-    velY = dy * 0.005;
+    velX = dx * k;
+    velY = dy * k;
     dirnuto();
   });
   function endDrag(e) {
@@ -512,16 +550,16 @@
 
   cv.addEventListener("wheel", function (e) {
     e.preventDefault();
-    setZoom(currentZoom * Math.exp(-e.deltaY * 0.0012));
+    zoomBy(Math.exp(e.deltaY * 0.0015));
     dirnuto();
   }, { passive: false });
 
   document.getElementById("kZin").addEventListener("click", function () {
-    setZoom(currentZoom * 0.78);
+    zoomBy(0.6);
     dirnuto();
   });
   document.getElementById("kZout").addEventListener("click", function () {
-    setZoom(currentZoom * 1.28);
+    zoomBy(1 / 0.6);
     dirnuto();
   });
 
@@ -533,7 +571,7 @@
     raycaster.setFromCamera(pointer, camera);
     var hits = raycaster.intersectObjects(markers);
     var eh = raycaster.intersectObject(earth);
-    if (hits.length && eh.length && eh[0].distance < hits[0].distance - 0.03) hits = [];
+    if (hits.length && eh.length && eh[0].distance < hits[0].distance - 0.03 * skala()) hits = [];
     if (hits.length) {
       var lista = [];
       hits.forEach(function (h) {
@@ -569,7 +607,8 @@
     var startX = targetRotX;
     var startZ = currentZoom;
     // zoom ovisno o tome koliko je gradova blizu
-    var wantZoom = grad.next ? 2.35 : 2.5;
+    // ako si već bliže od ovoga, zoom ostaje kakav jest (ne odmiče se)
+    var wantZoom = Math.min(currentZoom, grad.next ? 1.4 : 1.5);
 
     flyTween = {
       t0: performance.now(),
@@ -712,7 +751,7 @@
       return;
     }
     // projektiraj 3D poziciju grada u 2D
-    var pos = latLonToVec3(selected.lat, selected.lon, EARTH_RADIUS * 1.02);
+    var pos = latLonToVec3(selected.lat, selected.lon, EARTH_RADIUS * (1 + 0.02 * Math.max(skala(), 0.04)));
     // primijeni trenutnu rotaciju grupe
     var m = earthGroup.matrixWorld;
     var v = pos.clone().applyMatrix4(m);
@@ -851,7 +890,8 @@
     if (!W) return;
     var m = earthGroup.matrixWorld;
     var camDir = camera.position.clone().normalize();
-    var horizont = 1 / camera.position.length() + 0.08;
+    // točka je vidljiva ako je dot > 1/udaljenost; kad je kamera blizu, rub je jako blizu 1
+    var horizont = 1 / camera.position.length() + 0.02 + 0.06 * Math.min(1, skala());
     var occ = [];
     var bx = (selected && pinEl.classList.contains("show")) ? pinEl.querySelector(".gbx") : null;
     if (bx) {
@@ -975,24 +1015,34 @@
         velX *= 0.92;
         velY *= 0.92;
       } else if (autoRot && !selected && now - lastAction > 2200) {
-        targetRotY += dt * 0.00008;
+        targetRotY += dt * 0.00008 * skala();
       }
     }
 
     earthGroup.rotation.y = targetRotY;
     earthGroup.rotation.x = targetRotX;
 
-    // blago pulsiranje next ringa
+    // markeri se skaliraju sa zoomom: na ekranu ostaju slične veličine, a gradovi se razdvajaju
+    var sc = skala(), hh = Math.max(sc, 0.04);
     GRADOVI.forEach(function (g) {
+      var p = latLonToVec3(g.lat, g.lon, EARTH_RADIUS + 0.012 * hh);
+      g._pos.copy(p);
+      g._mesh.position.copy(p);
+      g._mesh.scale.setScalar(sc);
+      g._hit.position.copy(p);
+      g._hit.scale.setScalar(sc);
       if (g._ring) {
-        var s = 1 + 0.15 * Math.sin(now * 0.004);
+        var s = (1 + 0.15 * Math.sin(now * 0.004)) * sc; // blago pulsiranje next ringa
+        g._ring.position.copy(p);
         g._ring.scale.set(s, s, s);
       }
     });
 
-    if (selRing.visible) {
-      var ps = 1 + 0.12 * Math.sin(now * 0.006);
+    if (selRing.visible && selected) {
+      oznaci(selected); // visina iznad površine ovisi o zoomu
+      var ps = (1 + 0.12 * Math.sin(now * 0.006)) * sc;
       selRing.scale.set(ps, ps, ps);
+      selDot.scale.setScalar(sc);
     }
 
     camera.position.setLength(currentZoom);
