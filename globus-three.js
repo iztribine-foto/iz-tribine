@@ -188,7 +188,7 @@
 #kartaSec .kcd{margin-top:8px;font-family:var(--font-ultras);font-size:.8rem;letter-spacing:.04em}
 #kartaSec .knext{display:inline-block;margin:4px 0 10px;padding:4px 12px;border-radius:999px;border:1px solid rgba(79,142,247,.6);background:rgba(47,111,237,.2);font-size:.9rem}
 #kartaSec .glbs{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:3}
-#kartaSec .glb{position:absolute;left:0;top:0;opacity:0;transition:opacity .2s;white-space:nowrap;text-align:center;color:#fff;font-family:var(--font-ultras),Oswald,sans-serif;font-size:.66rem;line-height:13px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
+#kartaSec .glb{position:absolute;left:0;top:0;opacity:0;transition:opacity .2s;white-space:nowrap;text-align:center;color:#fff;font-family:var(--font-ultras),Oswald,sans-serif;font-size:.55rem;line-height:13px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
 #kartaSec .glb.on{opacity:.95}
 #kartaSec .glb .nx{font-weight:700}
 #kartaSec .glb .sel{color:#5ad1ff;font-weight:700}
