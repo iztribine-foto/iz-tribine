@@ -188,9 +188,11 @@
 #kartaSec .kcd{margin-top:8px;font-family:var(--font-ultras);font-size:.8rem;letter-spacing:.04em}
 #kartaSec .knext{display:inline-block;margin:4px 0 10px;padding:4px 12px;border-radius:999px;border:1px solid rgba(79,142,247,.6);background:rgba(47,111,237,.2);font-size:.9rem}
 #kartaSec .glbs{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:3}
-#kartaSec .glb{position:absolute;left:0;top:0;opacity:0;transition:opacity .2s;white-space:nowrap;color:#fff;font-family:var(--font-ultras),Oswald,sans-serif;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
+#kartaSec .glb{position:absolute;left:0;top:0;opacity:0;transition:opacity .2s;white-space:nowrap;text-align:center;color:#fff;font-family:var(--font-ultras),Oswald,sans-serif;font-size:.66rem;line-height:13px;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
 #kartaSec .glb.on{opacity:.95}
-#kartaSec .glb.next{font-weight:700}
+#kartaSec .glb .nx{font-weight:700}
+#kartaSec .glb .sel{color:#5ad1ff;font-weight:700}
+#kartaSec .glb .more{opacity:.7}
 `;
   document.head.appendChild(st);
 
@@ -365,6 +367,26 @@
     }
   });
 
+  // oznaka odabranog grada: svijetloplavi prsten + točka, iznad svih ostalih markera
+  var selRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.04, 0.052, 32),
+    new THREE.MeshBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.95, side: THREE.DoubleSide })
+  );
+  var selDot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.016, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0x5ad1ff })
+  );
+  selRing.visible = selDot.visible = false;
+  markerGroup.add(selRing);
+  markerGroup.add(selDot);
+  function oznaci(grad) {
+    var p = latLonToVec3(grad.lat, grad.lon, EARTH_RADIUS * 1.05);
+    selDot.position.copy(p);
+    selRing.position.copy(p);
+    selRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), p.clone().normalize());
+    selDot.visible = selRing.visible = true;
+  }
+
   // ---------- 7. KONTROLE (drag + zoom + inercija) ----------
   var autoRot = true;
   var dragging = false;
@@ -394,9 +416,31 @@
   scene.add(earthGroup);
   ucitajTeksturu(0);
 
-  // pointer events
+  // pointer events (jedan prst = rotacija / klik, dva prsta = zoom)
+  var ptrs = {};
+  var pinchD = 0;
+  function brojPrstiju() { return Object.keys(ptrs).length; }
+  function razmakPrstiju() {
+    var k = Object.keys(ptrs);
+    if (k.length < 2) return 0;
+    var a = ptrs[k[0]], b = ptrs[k[1]];
+    return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+  }
+
   cv.addEventListener("pointerdown", function (e) {
     cv.setPointerCapture(e.pointerId);
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (brojPrstiju() >= 2) {
+      // počinje zoom: prekini povlačenje i klik
+      pinchD = razmakPrstiju();
+      dragging = false;
+      moved = 999;
+      velX = velY = 0;
+      cv.classList.remove("drag");
+      flyTween = null;
+      dirnuto();
+      return;
+    }
     dragging = true;
     cv.classList.add("drag");
     lastX = e.clientX;
@@ -407,6 +451,18 @@
     dirnuto();
   });
   cv.addEventListener("pointermove", function (e) {
+    if (ptrs[e.pointerId]) {
+      ptrs[e.pointerId].x = e.clientX;
+      ptrs[e.pointerId].y = e.clientY;
+    }
+    if (brojPrstiju() >= 2) {
+      var d = razmakPrstiju();
+      if (pinchD > 0 && d > 0) setZoom(currentZoom * pinchD / d);
+      pinchD = d;
+      flyTween = null;
+      dirnuto();
+      return;
+    }
     if (!dragging) return;
     var dx = e.clientX - lastX;
     var dy = e.clientY - lastY;
@@ -421,6 +477,26 @@
     dirnuto();
   });
   function endDrag(e) {
+    var bilaDva = brojPrstiju() >= 2;
+    delete ptrs[e.pointerId];
+    if (bilaDva) {
+      // jedan prst je ostao: nastavi rotaciju bez skoka i bez klika
+      pinchD = 0;
+      var ost = Object.keys(ptrs);
+      if (ost.length === 1) {
+        lastX = ptrs[ost[0]].x;
+        lastY = ptrs[ost[0]].y;
+        dragging = true;
+        moved = 999;
+        cv.classList.add("drag");
+      } else {
+        dragging = false;
+        cv.classList.remove("drag");
+      }
+      velX = velY = 0;
+      dirnuto();
+      return;
+    }
     if (!dragging) return;
     dragging = false;
     cv.classList.remove("drag");
@@ -459,7 +535,21 @@
     var eh = raycaster.intersectObject(earth);
     if (hits.length && eh.length && eh[0].distance < hits[0].distance - 0.03) hits = [];
     if (hits.length) {
-      odaberi(hits[0].object.userData.grad);
+      var lista = [];
+      hits.forEach(function (h) {
+        var gg = h.object.userData.grad;
+        if (lista.indexOf(gg) < 0) lista.push(gg);
+      });
+      var mw = earthGroup.matrixWorld;
+      function udalj(gg) {
+        var v = gg._pos.clone().applyMatrix4(mw).project(camera);
+        var px = (v.x * 0.5 + 0.5) * rect.width + rect.left - cx;
+        var py = (-v.y * 0.5 + 0.5) * rect.height + rect.top - cy;
+        return px * px + py * py;
+      }
+      lista.sort(function (a, b) { return udalj(a) - udalj(b); });
+      var ix = lista.indexOf(selected);
+      odaberi(lista.length > 1 && ix >= 0 ? lista[(ix + 1) % lista.length] : lista[0]);
     } else {
       zatvori();
     }
@@ -495,6 +585,7 @@
 
   function odaberi(grad) {
     selected = grad;
+    oznaci(grad);
     flyTo(grad);
     document.querySelectorAll("#kartaSec .gchip").forEach(function (c) {
       c.classList.toggle("on", c.dataset.n === grad.n);
@@ -506,6 +597,7 @@
 
   function zatvori() {
     selected = null;
+    selDot.visible = selRing.visible = false;
     pinEl.classList.remove("show");
     pinEl.innerHTML = "";
     postaviPanel(null);
@@ -736,15 +828,23 @@
   });
 
 
-  // ---------- 12. IMENA GRADOVA NA GLOBUSU ----------
+  // ---------- 12. IMENA GRADOVA NA GLOBUSU (grupirana) ----------
+  // Gradovi koji su na ekranu bliži od CL_R px čine jednu grupu: ispod nje se ispiše
+  // popis imena (najvažniji prvi), a odabrani grad je istaknut svijetloplavom.
   var lblBox = document.getElementById("kLbl");
-  var lblEls = GRADOVI.map(function (gr) {
-    var d = document.createElement("div");
-    d.className = "glb" + (gr.next ? " next" : "");
-    d.textContent = gr.n;
-    lblBox.appendChild(d);
-    return d;
-  });
+  var lblPool = [];
+  var CL_R = 20;
+  var LBL_MAX = 3;
+
+  function lblEl(k) {
+    while (lblPool.length <= k) {
+      var d = document.createElement("div");
+      d.className = "glb";
+      lblBox.appendChild(d);
+      lblPool.push(d);
+    }
+    return lblPool[k];
+  }
 
   function labele() {
     var W = cv.clientWidth, H = cv.clientHeight;
@@ -758,43 +858,73 @@
       var br = bx.getBoundingClientRect(), sr = cv.getBoundingClientRect();
       occ.push({ l: br.left - sr.left - 4, r: br.right - sr.left + 4, t: br.top - sr.top - 4, b: br.bottom - sr.top + 4 });
     }
-    var cand = [];
-    GRADOVI.forEach(function (gr, i) {
-      if (gr === selected) return;
+
+    var vis = [];
+    GRADOVI.forEach(function (gr) {
       var nrm = gr._pos.clone().normalize().transformDirection(m);
       var face = nrm.dot(camDir);
       if (face < horizont) return;
       var v = gr._pos.clone().applyMatrix4(m).project(camera);
-      cand.push({
-        i: i,
+      vis.push({
+        gr: gr,
         x: (v.x * 0.5 + 0.5) * W,
         y: (-v.y * 0.5 + 0.5) * H,
-        s: (gr.next ? 1000 : 0) + (gr.home ? 100 : 0) + gr.br * 3 + face * 4
+        s: (gr === selected ? 5000 : 0) + (gr.next ? 1000 : 0) + (gr.home ? 100 : 0) + gr.br * 3 + face * 4
       });
     });
-    cand.sort(function (a, b) { return b.s - a.s; });
-    var shown = {};
-    cand.forEach(function (c) {
-      var w = GRADOVI[c.i].n.length * 6 + 8, h = 14;
-      var r = { l: c.x - w / 2, r: c.x + w / 2, t: c.y + 7, b: c.y + 7 + h };
+    vis.sort(function (a, b) { return b.s - a.s; });
+
+    var cl = [];
+    vis.forEach(function (c) {
+      for (var k = 0; k < cl.length; k++) {
+        var dx = c.x - cl[k].x, dy = c.y - cl[k].y;
+        if (dx * dx + dy * dy < CL_R * CL_R) { cl[k].m.push(c); return; }
+      }
+      cl.push({ x: c.x, y: c.y, m: [c] });
+    });
+
+    var used = 0;
+    cl.forEach(function (g) {
+      if (g.m.length === 1 && g.m[0].gr === selected) return; // ime je već na kartici
+      var imena = g.m.slice(0, LBL_MAX);
+      var vise = g.m.length - imena.length;
+      var redaka = imena.length + (vise > 0 ? 1 : 0);
+      var maxLen = vise > 0 ? 3 : 0;
+      imena.forEach(function (c) { maxLen = Math.max(maxLen, c.gr.n.length); });
+      var w = maxLen * 6 + 8, h = redaka * 13 + 2;
+      var r = { l: g.x - w / 2, r: g.x + w / 2, t: g.y + 7, b: g.y + 7 + h };
       if (r.l < 2 || r.r > W - 2 || r.t < 2 || r.b > H - 2) return;
       for (var k = 0; k < occ.length; k++) {
         var o = occ[k];
         if (r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t) return;
       }
       occ.push(r);
-      shown[c.i] = c;
-    });
-    lblEls.forEach(function (el, i) {
-      var c = shown[i];
-      if (c) {
-        el.style.transform = "translate(" + c.x.toFixed(1) + "px," + (c.y + 7).toFixed(1) + "px) translateX(-50%)";
-        if (!el._on) { el.classList.add("on"); el._on = true; }
-      } else if (el._on) {
-        el.classList.remove("on");
-        el._on = false;
+
+      var el = lblEl(used++);
+      var key = imena.map(function (c) { return c.gr.n + (c.gr === selected ? "*" : ""); }).join("|") + "+" + vise;
+      if (el._key !== key) {
+        el._key = key;
+        el.innerHTML = "";
+        imena.forEach(function (c) {
+          var li = document.createElement("div");
+          li.textContent = c.gr.n;
+          if (c.gr === selected) li.className = "sel";
+          else if (c.gr.next) li.className = "nx";
+          el.appendChild(li);
+        });
+        if (vise > 0) {
+          var mo = document.createElement("div");
+          mo.className = "more";
+          mo.textContent = "+" + vise;
+          el.appendChild(mo);
+        }
       }
+      el.style.transform = "translate(" + g.x.toFixed(1) + "px," + (g.y + 7).toFixed(1) + "px) translateX(-50%)";
+      if (!el._on) { el.classList.add("on"); el._on = true; }
     });
+    for (var u = used; u < lblPool.length; u++) {
+      if (lblPool[u]._on) { lblPool[u].classList.remove("on"); lblPool[u]._on = false; }
+    }
   }
 
   // ---------- 11. RESIZE + LOOP ----------
@@ -859,6 +989,11 @@
         g._ring.scale.set(s, s, s);
       }
     });
+
+    if (selRing.visible) {
+      var ps = 1 + 0.12 * Math.sin(now * 0.006);
+      selRing.scale.set(ps, ps, ps);
+    }
 
     camera.position.setLength(currentZoom);
     camera.lookAt(0, 0, 0);
