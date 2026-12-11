@@ -187,6 +187,10 @@
 #kartaSec .kchip{padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:.82rem}
 #kartaSec .kcd{margin-top:8px;font-family:var(--font-ultras);font-size:.8rem;letter-spacing:.04em}
 #kartaSec .knext{display:inline-block;margin:4px 0 10px;padding:4px 12px;border-radius:999px;border:1px solid rgba(79,142,247,.6);background:rgba(47,111,237,.2);font-size:.9rem}
+#kartaSec .glbs{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:3}
+#kartaSec .glb{position:absolute;left:0;top:0;opacity:0;transition:opacity .2s;white-space:nowrap;color:#fff;font-family:var(--font-ultras),Oswald,sans-serif;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
+#kartaSec .glb.on{opacity:.95}
+#kartaSec .glb.next{font-weight:700}
 `;
   document.head.appendChild(st);
 
@@ -204,6 +208,7 @@
     '</div>' +
     '<div class="stage">' +
     '<canvas id="kCv" aria-label="Globus s gradovima"></canvas>' +
+    '<div class="glbs" id="kLbl"></div>' +
     '<div class="zb">' +
     '<button type="button" id="kZin" aria-label="Približi">+</button>' +
     '<button type="button" id="kZout" aria-label="Odmakni">−</button>' +
@@ -329,6 +334,7 @@
 
   GRADOVI.forEach(function (g) {
     var pos = latLonToVec3(g.lat, g.lon, EARTH_RADIUS * 1.012);
+    g._pos = pos;
     var size = g.next ? 0.028 : 0.018;
     var geo = new THREE.SphereGeometry(size, 12, 12);
     var col = g.next ? 0xffffff : 0x2f6fed;
@@ -366,7 +372,7 @@
   var velX = 0, velY = 0;
   var targetRotY = 0, targetRotX = 0.15; // početni nagib
   var currentZoom = 2.8;
-  var ZMIN = 1.35, ZMAX = 4.8;
+  var ZMIN = 1.7, ZMAX = 4.8;
   var raycaster = new THREE.Raycaster();
   var pointer = new THREE.Vector2();
   var selected = null;
@@ -467,13 +473,13 @@
     var targetPos = latLonToVec3(grad.lat, grad.lon, 1);
     // željena rotacija da grad dođe u centar
     var targetY = -Math.atan2(targetPos.x, targetPos.z);
-    var targetX = Math.asin(Math.max(-1, Math.min(1, targetPos.y)));
+    var targetX = Math.min(1.25, Math.asin(Math.max(-1, Math.min(1, targetPos.y))) + 0.3);
 
     var startY = targetRotY;
     var startX = targetRotX;
     var startZ = currentZoom;
     // zoom ovisno o tome koliko je gradova blizu
-    var wantZoom = grad.next ? 1.85 : 2.05;
+    var wantZoom = grad.next ? 2.35 : 2.5;
 
     flyTween = {
       t0: performance.now(),
@@ -729,6 +735,68 @@
     };
   });
 
+
+  // ---------- 12. IMENA GRADOVA NA GLOBUSU ----------
+  var lblBox = document.getElementById("kLbl");
+  var lblEls = GRADOVI.map(function (gr) {
+    var d = document.createElement("div");
+    d.className = "glb" + (gr.next ? " next" : "");
+    d.textContent = gr.n;
+    lblBox.appendChild(d);
+    return d;
+  });
+
+  function labele() {
+    var W = cv.clientWidth, H = cv.clientHeight;
+    if (!W) return;
+    var m = earthGroup.matrixWorld;
+    var camDir = camera.position.clone().normalize();
+    var horizont = 1 / camera.position.length() + 0.08;
+    var occ = [];
+    var bx = (selected && pinEl.classList.contains("show")) ? pinEl.querySelector(".gbx") : null;
+    if (bx) {
+      var br = bx.getBoundingClientRect(), sr = cv.getBoundingClientRect();
+      occ.push({ l: br.left - sr.left - 4, r: br.right - sr.left + 4, t: br.top - sr.top - 4, b: br.bottom - sr.top + 4 });
+    }
+    var cand = [];
+    GRADOVI.forEach(function (gr, i) {
+      if (gr === selected) return;
+      var nrm = gr._pos.clone().normalize().transformDirection(m);
+      var face = nrm.dot(camDir);
+      if (face < horizont) return;
+      var v = gr._pos.clone().applyMatrix4(m).project(camera);
+      cand.push({
+        i: i,
+        x: (v.x * 0.5 + 0.5) * W,
+        y: (-v.y * 0.5 + 0.5) * H,
+        s: (gr.next ? 1000 : 0) + (gr.home ? 100 : 0) + gr.br * 3 + face * 4
+      });
+    });
+    cand.sort(function (a, b) { return b.s - a.s; });
+    var shown = {};
+    cand.forEach(function (c) {
+      var w = GRADOVI[c.i].n.length * 6 + 8, h = 14;
+      var r = { l: c.x - w / 2, r: c.x + w / 2, t: c.y + 7, b: c.y + 7 + h };
+      if (r.l < 2 || r.r > W - 2 || r.t < 2 || r.b > H - 2) return;
+      for (var k = 0; k < occ.length; k++) {
+        var o = occ[k];
+        if (r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t) return;
+      }
+      occ.push(r);
+      shown[c.i] = c;
+    });
+    lblEls.forEach(function (el, i) {
+      var c = shown[i];
+      if (c) {
+        el.style.transform = "translate(" + c.x.toFixed(1) + "px," + (c.y + 7).toFixed(1) + "px) translateX(-50%)";
+        if (!el._on) { el.classList.add("on"); el._on = true; }
+      } else if (el._on) {
+        el.classList.remove("on");
+        el._on = false;
+      }
+    });
+  }
+
   // ---------- 11. RESIZE + LOOP ----------
   function resize() {
     var w = cv.clientWidth;
@@ -797,6 +865,7 @@
 
     renderer.render(scene, camera);
     polozajPina();
+    labele();
   }
   requestAnimationFrame(frame);
 
