@@ -406,6 +406,31 @@
   earthGroup.add(markerGroup);
   scene.add(earthGroup);
   ucitajTeksturu(0);
+ // granice država i obale kao tanke linije (iz world-atlas topojson-a)
+  function ucitajGranice() {
+    if (!window.fetch) return;
+    fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json")
+      .then(function (r) { return r.json(); })
+      .then(function (topo) {
+        var sc = topo.transform.scale, tr = topo.transform.translate, seg = [];
+        topo.arcs.forEach(function (arc) {
+          var x = 0, y = 0, prev = null;
+          arc.forEach(function (pt) {
+            x += pt[0];
+            y += pt[1];
+            var v = latLonToVec3(y * sc[1] + tr[1], x * sc[0] + tr[0], EARTH_RADIUS * 1.0012);
+            if (prev) seg.push(prev.x, prev.y, prev.z, v.x, v.y, v.z);
+            prev = v;
+          });
+        });
+        var gb = new THREE.BufferGeometry();
+        gb.setAttribute("position", new THREE.Float32BufferAttribute(seg, 3));
+        earthGroup.add(new THREE.LineSegments(gb, new THREE.LineBasicMaterial({ color: 0xd8ecff, transparent: true, opacity: 0.55 })));
+      })
+      .catch(function (e) { console.warn("Globus: granice nisu učitane", e); });
+  }
+  ucitajGranice();
+   
 
 
   // pointer events (jedan prst = rotacija / klik, dva prsta = zoom)
