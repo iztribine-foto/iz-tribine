@@ -1036,7 +1036,7 @@ if (io) io.observe(stat3); else stat3.classList.add("in");
       var cap = document.createElement("span"); cap.className = "cap";
       cap.innerHTML = "<strong></strong><span></span>";
       cap.firstChild.textContent = name;
-      cap.lastChild.textContent = brojFoto(a.photos.length) + " · " + natjecanje(first, name) : "");
+      cap.lastChild.textContent = brojFoto(a.photos.length) + " · " + natjecanje(first, name);
       el.appendChild(cap);
      var dm = String(first.datum || "").split("-"); // chip datum (obriši ova 5 redova za staro)
         if (dm.length === 3) {
@@ -1355,7 +1355,7 @@ var GRUPA = {
       var cap = document.createElement("span"); cap.className = "cap";
       cap.innerHTML = "<strong></strong><span></span>";
       cap.firstChild.textContent = name;
-      cap.lastChild.textContent = broj(a.n) + " · " + (window.natjecanje ? window.natjecanje(a.first, name) : "") : "");
+      cap.lastChild.textContent = broj(a.n) + " · " + (window.natjecanje ? window.natjecanje(a.first, name) : "");
       el.appendChild(cap);
       var dm = String(a.first.datum || "").split("-"); // chip datum (obriši ova 6 redova za staro)
       if (dm.length === 3) {
