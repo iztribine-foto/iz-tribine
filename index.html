@@ -413,7 +413,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 #intro.go .i-rip:nth-of-type(3) { animation-delay: 1s; }
 #intro.go .i-d { animation: iIn .5s ease-out .2s forwards; }
 #intro.go .i-bd svg { animation: iGlow 2s ease-in-out 1s infinite; }
-#intro.go .i-logo { animation: iLogo 1.2s ease-out 1.6s forwards; }
+#intro.go .i-logo { animation: iLogo .9s ease-out .9s forwards; }
 @keyframes iThump { 0% { transform: scale(.5); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 25% { transform: scale(1); } 45% { transform: scale(1.08); } 55% { transform: scale(1); } 75% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
 @keyframes iRip { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
 @keyframes iIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
@@ -557,7 +557,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     t.setAttribute("x", 100 - (R - L) * k / 2);
     t.setAttribute("y", 100 - (B - A) * k / 2);
   }
-  function start() { center(); void el.offsetWidth; el.classList.add("go"); t1 = setTimeout(fin, 1800); }
+  function start() { center(); void el.offsetWidth; el.classList.add("go"); t1 = setTimeout(fin, 2000); }
   var ready = (document.fonts && document.fonts.load) ? document.fonts.load('700 100px "Oswald"', "D") : Promise.resolve();
   Promise.race([ready, new Promise(function (r) { setTimeout(r, 1500); })]).then(start, start);
   el.addEventListener("click", fin);
