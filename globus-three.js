@@ -676,9 +676,7 @@
 
       var hd = document.createElement("div");
       hd.className = "ghd";
-      var b = document.createElement("b");
-      b.textContent = gradIme;
-      hd.appendChild(b);
+      
 
       if (lista.length > 1) {
         var nv = document.createElement("div");
