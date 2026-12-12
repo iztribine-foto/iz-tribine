@@ -810,6 +810,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     var rijec = (a === 1 && b !== 11) ? "fotografija" : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? "fotografije" : "fotografija";
     return n + " " + rijec;
   }
+    // natjecanje za karticu albuma: ručno (natjecanje:"EL" u podaci.js) ili automatski iz naziva
+  var HNL_KLUBOVI = ["hajduk","rijeka","osijek","varazdin","slaven","istra","sibenik","gorica","lokomotiva","rudes","dragovoljac","zapresic","vukovar","zadar","dubrovnik","cibalia","marsonia"];
+  function natjecanje(first, naziv) {
+    if (first && first.natjecanje) return first.natjecanje;
+    var n = String(naziv || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase();
+    if (/\(kup\)/.test(n)) return "Kup";
+    for (var i = 0; i < HNL_KLUBOVI.length; i++) if (n.indexOf(HNL_KLUBOVI[i]) >= 0) return "HNL";
+    return "EL";
+  }
+  window.natjecanje = natjecanje;
   // sezona iz datuma fotografije: srpanj-lipanj = jedna sezona (npr. "26/27")
   function sezonaOd(datum) {
     var d = String(datum || "").split("-");
@@ -1026,7 +1036,7 @@ if (io) io.observe(stat3); else stat3.classList.add("in");
       var cap = document.createElement("span"); cap.className = "cap";
       cap.innerHTML = "<strong></strong><span></span>";
       cap.firstChild.textContent = name;
-      cap.lastChild.textContent = brojFoto(a.photos.length) + (first.datum ? " · " + String(first.datum).slice(0, 4) : "");
+      cap.lastChild.textContent = brojFoto(a.photos.length) + " · " + natjecanje(first, name) : "");
       el.appendChild(cap);
      var dm = String(first.datum || "").split("-"); // chip datum (obriši ova 5 redova za staro)
         if (dm.length === 3) {
@@ -1345,7 +1355,7 @@ var GRUPA = {
       var cap = document.createElement("span"); cap.className = "cap";
       cap.innerHTML = "<strong></strong><span></span>";
       cap.firstChild.textContent = name;
-      cap.lastChild.textContent = broj(a.n) + (a.first.datum ? " · " + String(a.first.datum).slice(0, 4) : "");
+      cap.lastChild.textContent = broj(a.n) + " · " + (window.natjecanje ? window.natjecanje(a.first, name) : "") : "");
       el.appendChild(cap);
       var dm = String(a.first.datum || "").split("-"); // chip datum (obriši ova 6 redova za staro)
       if (dm.length === 3) {
