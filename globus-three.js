@@ -175,7 +175,7 @@
   sec.innerHTML =
     '<div class="wrap">' +
     '<h2>Karta Sezone</h2>' +
-    '<p class="sub">Gdje je Dinamo igrao — klikni grad na globusu.</p>' +
+    '<p class="sub">Gdje je Dinamo igrao — klikni grad na globusu ili ispod.</p>' +
     '<div class="kbar">' +
     '<button type="button" class="kbtn" id="kAuto" aria-pressed="true">Auto-rotacija</button>' +
     '<button type="button" class="kbtn" id="kAll">Cijeli globus</button>' +
