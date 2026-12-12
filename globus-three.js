@@ -229,7 +229,7 @@
 
   // Zemlja
   var EARTH_RADIUS = 1;
-  var earthGeo = new THREE.SphereGeometry(EARTH_RADIUS, 128, 128);
+  var earthGeo = new THREE.SphereGeometry(EARTH_RADIUS, 64, 64);
   var textureLoader = new THREE.TextureLoader();
 
   // javne teksture (three-globe) — više izvora, s rezervom ako nijedan ne radi
@@ -273,7 +273,6 @@
     }
     textureLoader.load(TEX[i], function (t) {
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
       earthMat.map = t;
       earthMat.color.set(0xffffff);
       earthMat.needsUpdate = true;
@@ -396,7 +395,7 @@
   function zoomBy(f) { setZoom(1 + (currentZoom - 1) * f); }
 
   // faktor skale: 1 = početni pogled (2.8), manje što si bliže. Koristi se za veličinu markera i brzinu povlačenja.
-  function skala() { return Math.max(0.03, Math.min(1.4, (currentZoom - 1) / 1.8)); }
+  function skala() { return Math.max(0.03, Math.min(1, (currentZoom - 1) / 1.8)); }
 
   function dirnuto() { lastAction = performance.now(); }
 
@@ -408,31 +407,6 @@
   scene.add(earthGroup);
   ucitajTeksturu(0);
 
-  // granice država i obale kao tanke linije (iz world-atlas topojson-a).
-  // Tekstura Zemlje je izbliza mutna; ove linije drže Hrvatsku jasno vidljivom na svakom zoomu.
-  function ucitajGranice() {
-    if (!window.fetch) return;
-    fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json")
-      .then(function (r) { return r.json(); })
-      .then(function (topo) {
-        var sc = topo.transform.scale, tr = topo.transform.translate, seg = [];
-        topo.arcs.forEach(function (arc) {
-          var x = 0, y = 0, prev = null;
-          arc.forEach(function (pt) {
-            x += pt[0];
-            y += pt[1];
-            var v = latLonToVec3(y * sc[1] + tr[1], x * sc[0] + tr[0], EARTH_RADIUS * 1.0012);
-            if (prev) seg.push(prev.x, prev.y, prev.z, v.x, v.y, v.z);
-            prev = v;
-          });
-        });
-        var gb = new THREE.BufferGeometry();
-        gb.setAttribute("position", new THREE.Float32BufferAttribute(seg, 3));
-        earthGroup.add(new THREE.LineSegments(gb, new THREE.LineBasicMaterial({ color: 0xd8ecff, transparent: true, opacity: 0.55 })));
-      })
-      .catch(function (e) { console.warn("Globus: granice nisu učitane", e); });
-  }
-  ucitajGranice();
 
   // pointer events (jedan prst = rotacija / klik, dva prsta = zoom)
   var ptrs = {};
@@ -582,14 +556,17 @@
     var targetPos = latLonToVec3(grad.lat, grad.lon, 1);
     // željena rotacija da grad dođe u centar
     var targetY = -Math.atan2(targetPos.x, targetPos.z);
-    var targetX = Math.min(1.25, Math.asin(Math.max(-1, Math.min(1, targetPos.y))) + 0.3);
+    // zoom: ako si već bliže od uobičajenog, ne odmiče se
+    var wantZoom = Math.min(currentZoom, grad.next ? 2.35 : 2.5);
+    // grad malo ispod sredine da ima mjesta za karticu iznad njega. Pomak mora ovisiti o zoomu:
+    // izbliza je vidljivo samo nekoliko stupnjeva, pa bi fiksnih 0.3 rad izbacilo grad s ekrana.
+    var vidljivo = Math.asin(Math.min(1, wantZoom * Math.sin(Math.PI / 8))) - Math.PI / 8; // pola vidljivog kuta (rad)
+    var pomak = Math.min(0.3, 0.45 * vidljivo);
+    var targetX = Math.min(1.25, Math.asin(Math.max(-1, Math.min(1, targetPos.y))) + pomak);
 
     var startY = targetRotY;
     var startX = targetRotX;
     var startZ = currentZoom;
-    // zoom ovisno o tome koliko je gradova blizu
-    // ako si već bliže od ovoga, zoom ostaje kakav jest (ne odmiče se)
-    var wantZoom = Math.min(currentZoom, grad.next ? 1.4 : 1.5);
 
     flyTween = {
       t0: performance.now(),
