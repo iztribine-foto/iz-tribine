@@ -4,7 +4,7 @@
 // =====================================================
 const KONTAKT = {
   instagram: "zagreb_w97",
-  email: "zdinamo74@gmail.com",
+  email: "iztribine@gmail.com",
   facebook: "https://www.facebook.com/share/g/19Xe3U9K8j",
 };
 
