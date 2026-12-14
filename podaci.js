@@ -177,6 +177,8 @@ const FOTOGRAFIJE =[ { file: "foto/1787431388005.jpg", utakmica: "DINAMO - HAJDU
   { file: "foto/2026-12-14-lokomotiva-dinamo-02-oh61.jpg", utakmica: "LOKOMOTIVA - DINAMO", datum: "2026-12-14" },
   { file: "foto/2026-12-14-lokomotiva-dinamo-03-oh61.jpg", utakmica: "LOKOMOTIVA - DINAMO", datum: "2026-12-14" },
   { file: "foto/2026-12-14-lokomotiva-dinamo-04-oh61.jpg", utakmica: "LOKOMOTIVA - DINAMO", datum: "2026-12-14" },
+  { file: "foto/2026-12-14-lokomotiva-dinamo-01-0t1t.jpg", utakmica: "LOKOMOTIVA - DINAMO", datum: "2026-12-14" },
+  { file: "foto/2026-12-14-lokomotiva-dinamo-02-0t1t.jpg", utakmica: "LOKOMOTIVA - DINAMO", datum: "2026-12-14" },
 ];
 
 var DETALJI = {
