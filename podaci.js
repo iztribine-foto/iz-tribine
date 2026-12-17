@@ -197,6 +197,7 @@ var DETALJI = {
   "RIJEKA - DINAMO": "16 Kolo HNL. Stadion Rujevica, Rijeka.",
   "DINAMO - OSIJEK": "17 Kolo HNL. Stadion Maksimir, Zagreb.",
   "RENNES - DINAMO": "6 Kolo UEFA Europa lige. Stadion Roazhon Park.",
+  "LOKOMOTIVA - DINAMO": "18 kolo HNL. Stadion Maksimir, Zagreb.",
   };
 
 
