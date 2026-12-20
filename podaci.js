@@ -183,7 +183,6 @@ const FOTOGRAFIJE =[ { file: "foto/1787431388005.jpg", utakmica: "DINAMO - HAJDU
   { file: "foto/2026-12-20-dinamo-hajduk-02-7ung.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
   { file: "foto/2026-12-20-dinamo-hajduk-03-7ung.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
   { file: "foto/2026-12-20-dinamo-hajduk-04-7ung.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
-  { file: "foto/2026-12-20-dinamo-hajduk-05-7ung.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
   { file: "foto/2026-12-20-dinamo-hajduk-06-7ung.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
   { file: "foto/2026-12-20-dinamo-hajduk-07-7ung.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
   { file: "foto/2026-12-20-dinamo-hajduk-08-7ung.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
@@ -209,6 +208,7 @@ var DETALJI = {
   "DINAMO - OSIJEK": "17 Kolo HNL. Stadion Maksimir, Zagreb.",
   "RENNES - DINAMO": "6 Kolo UEFA Europa lige. Stadion Roazhon Park.",
   "LOKOMOTIVA - DINAMO": "18 kolo HNL. Stadion Maksimir, Zagreb.",
+  "DINAMO - HAJDUK": "19 kolo SHNL. Stadion Maksimir, Zagreb.",
   };
 
 
