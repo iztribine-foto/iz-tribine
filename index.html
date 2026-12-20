@@ -725,6 +725,28 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 </div>
 
 <script src="podaci.js"></script>
+ <script>
+// AUTOMATSKO RAZDVAJANJE ALBUMA: isti naziv utakmice + različit datum = zasebni albumi
+(function () {
+  if (typeof FOTOGRAFIJE === "undefined") return;
+  var datumi = {};
+  FOTOGRAFIJE.forEach(function (p) {
+    var n = p.album || p.utakmica || "Ostalo";
+    (datumi[n] = datumi[n] || {})[p.datum || ""] = 1;
+  });
+  FOTOGRAFIJE.forEach(function (p) {
+    var n = p.album || p.utakmica || "Ostalo";
+    var d = Object.keys(datumi[n]);
+    if (d.length < 2) { p.album = n; return; }
+    var god = {}; d.forEach(function (x) { god[x.slice(0, 4)] = 1; });
+    var q = String(p.datum || "").split("-");
+    if (q.length !== 3) { p.album = n; return; }
+    var oz = parseInt(q[2], 10) + "." + parseInt(q[1], 10) + ".";
+    if (Object.keys(god).length > 1) oz += q[0] + ".";
+    p.album = n + " (" + oz + ")";
+  });
+})(); 
+ </script>
 <script>
   var DATUM_UTAKMICE = "2026-12-20T15:00:00";   // ovo jedino mijenjaš
   var SLJEDECA_UTAKMICA_NAZIV = "DINAMO - HAJDUK";   // naziv sljedeće utakmice za timelinea
