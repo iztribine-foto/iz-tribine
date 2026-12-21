@@ -192,6 +192,7 @@ const FOTOGRAFIJE =[ { file: "foto/1787431388005.jpg", utakmica: "DINAMO - HAJDU
   { file: "foto/2026-12-20-dinamo-hajduk-20-12-01-9ifk.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
   { file: "foto/2026-12-20-dinamo-hajduk-20-12-01-v51w.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
   { file: "foto/2026-12-20-dinamo-hajduk-20-12-01-tjpb.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
+  { file: "foto/2026-12-20-dinamo-hajduk-20-12-01-ybom.jpg", utakmica: "DINAMO - HAJDUK (20.12.)", datum: "2026-12-20" },
 ];
 
 var DETALJI = {
